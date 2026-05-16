@@ -1,0 +1,5 @@
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\net10.0-windows\Oceangate.vbproj.AssemblyReference.cache
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\net10.0-windows\Oceangate.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\net10.0-windows\Oceangate.AssemblyInfoInputs.cache
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\net10.0-windows\Oceangate.AssemblyInfo.vb
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\net10.0-windows\Oceangate.vbproj.CoreCompileInputs.cache

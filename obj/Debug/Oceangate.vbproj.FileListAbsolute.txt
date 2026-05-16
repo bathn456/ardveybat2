@@ -1,0 +1,10 @@
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\bin\Debug\Resources\ocean_map.png
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\bin\Debug\Oceangate.exe.config
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\bin\Debug\Oceangate.exe
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\bin\Debug\Oceangate.pdb
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\bin\Debug\System.Data.SqlClient.dll
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\Oceangate.vbproj.AssemblyReference.cache
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\Oceangate.vbproj.CoreCompileInputs.cache
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\Oceangate.vbproj.Up2Date
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\Oceangate.exe
+C:\Users\batuh\.gemini\antigravity\scratch\Oceangate\obj\Debug\Oceangate.pdb

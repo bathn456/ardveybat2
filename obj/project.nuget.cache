@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "PXBWrhuMXtc=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\batuh\\.gemini\\antigravity\\scratch\\Oceangate\\Oceangate.vbproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\batuh\\.nuget\\packages\\system.data.sqlclient\\4.8.6\\system.data.sqlclient.4.8.6.nupkg.sha512"
+  ],
+  "logs": []
+}
