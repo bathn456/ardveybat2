@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oceangate Modern Wizard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <div class="glass-panel">
+        
+        <!-- Header -->
+        <div class="header">
+            <h1 id="title">Oceangate'e Hoş Geldiniz</h1>
+            <p id="subtitle">Bizimle inanılmaz bir su altı dünyasına var mısınız?</p>
+        </div>
+
+        <!-- SCREEN 0: LOGIN -->
+        <div id="step0" class="screen active">
+            <div style="max-width: 400px; margin: 0 auto; width: 100%; margin-top: 50px;">
+                <div class="form-group">
+                    <label>Kullanıcı Adı</label>
+                    <input type="text" id="txtUsername" placeholder="Kullanıcı adınızı girin">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="txtPassword" placeholder="••••••••">
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: DESTINATION -->
+        <div id="step1" class="screen">
+            <div class="grid-container" id="destGrid">
+                <div class="card" onclick="selectCard(this, 'dest', 'Mariana Çukuru')">
+                    <h3>Mariana Çukuru</h3>
+                    <p>Dünyanın en derin noktasına 11,000 metre efsanevi bir dalış.</p>
+                </div>
+                <div class="card" onclick="selectCard(this, 'dest', 'Titanic Enkazı')">
+                    <h3>Titanic Enkazı</h3>
+                    <p>Tarihin kalbine yolculuk, okyanusun dibindeki efsanevi enkazı keşfedin.</p>
+                </div>
+                <div class="card" onclick="selectCard(this, 'dest', 'Büyük Set Resifi')">
+                    <h3>Büyük Set Resifi</h3>
+                    <p>Dünyanın en büyük mercan resifinde muazzam canlı çeşitliliği.</p>
+                </div>
+                <div class="card" onclick="selectCard(this, 'dest', 'Bermuda Şeytan Üçgeni')">
+                    <h3>Bermuda Şeytan Üçgeni</h3>
+                    <p>Okyanusun en gizemli noktasına araştırma amaçlı derin dalış.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: DATES -->
+        <div id="step2" class="screen">
+            <div style="max-width: 500px; margin: 0 auto; width: 100%; margin-top: 30px;">
+                <div class="form-group">
+                    <label>Başlangıç Tarihi</label>
+                    <input type="date" id="dateStart">
+                </div>
+                <div class="form-group">
+                    <label>Bitiş Tarihi</label>
+                    <input type="date" id="dateEnd">
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: DEPARTURE & SUBMARINE -->
+        <div id="step3" class="screen">
+            <div style="max-width: 600px; margin: 0 auto; width: 100%;">
+                <div class="form-group">
+                    <label>1. Kalkış (Transfer) Yeri</label>
+                    <select id="cmbDeparture">
+                        <option value="">Lütfen seçiniz...</option>
+                        <option value="Venedik, İtalya Limanı">Venedik, İtalya Limanı</option>
+                        <option value="Miami, Florida Limanı">Miami, Florida Limanı</option>
+                        <option value="Dubai Marina">Dubai Marina</option>
+                        <option value="Maldivler Havalimanı">Maldivler Havalimanı</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>2. Sefer ve Denizaltı</label>
+                    <select id="cmbSubmarine">
+                        <option value="-1">Lütfen seçiniz...</option>
+                        <!-- Loaded from DB via JS -->
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 4: HOTELS -->
+        <div id="step4" class="screen">
+            <div class="grid-container" id="hotelGrid">
+                <!-- Loaded from DB via JS -->
+            </div>
+        </div>
+
+        <!-- SCREEN 5: PLAN -->
+        <div id="step5" class="screen" style="padding: 20px;">
+            <div class="plan-text" id="txtPlan">
+                Plan oluşturuluyor...
+            </div>
+        </div>
+
+        <!-- SCREEN 6: PAYMENT -->
+        <div id="step6" class="screen">
+            <div class="total-price" id="lblTotal">45,000 $</div>
+            <div style="max-width: 500px; margin: 0 auto; width: 100%;">
+                <div class="form-group">
+                    <label>Kart Numarası</label>
+                    <input type="text" id="txtCard" placeholder="0000 0000 0000 0000" maxlength="19">
+                </div>
+                <div class="payment-grid">
+                    <div class="form-group">
+                        <label>Son Kullanma Tarihi</label>
+                        <input type="text" id="txtDate" placeholder="AA/YY" maxlength="5">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" id="txtCvv" placeholder="123" maxlength="3">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Actions -->
+        <div class="actions">
+            <button id="btnPrev" class="btn btn-secondary" onclick="goPrev()" style="display: none;">Geri</button>
+            <button id="btnNext" class="btn btn-primary" onclick="goNext()">Giriş Yap</button>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <h2 id="loadingText">Lütfen bekleyin...</h2>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

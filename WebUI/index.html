@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oceangate - Abyssal Drift</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="video-bg">
+        <!-- We use a subtle CSS animated gradient instead of actual video for performance, but it mimics deep sea currents -->
+        <div class="gradient-layer"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">OCEANGATE<span>.</span></div>
+        <div class="auth-buttons">
+            <button class="btn-text">Giriş Yap</button>
+            <button class="btn-primary">Kayıt Ol</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Progress Steps -->
+        <div class="stepper">
+            <div class="step active" data-step="1">1. Bilgiler</div>
+            <div class="step" data-step="2">2. Rota</div>
+            <div class="step" data-step="3">3. Denizaltı</div>
+            <div class="step" data-step="4">4. Otel</div>
+            <div class="step" data-step="5">5. Ödeme</div>
+        </div>
+
+        <div class="glass-panel">
+            <!-- Step 1: Initial Info -->
+            <div class="step-content active" id="content-1">
+                <h1>Karanlığa Yolculuk</h1>
+                <p class="subtitle">Okyanusun keşfedilmemiş derinliklerine biletiniz.</p>
+                
+                <div class="form-group">
+                    <label>Misafir Sayısı</label>
+                    <div class="stepper-input">
+                        <button onclick="updateGuests(-1)">-</button>
+                        <span id="guest-count">1</span>
+                        <button onclick="updateGuests(1)">+</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Sefer Türü</label>
+                    <select id="trip-type" class="glass-select">
+                        <option value="tek">Tek Yön</option>
+                        <option value="cift">Gidiş - Dönüş</option>
+                    </select>
+                </div>
+                
+                <button class="btn-primary btn-next" onclick="nextStep(2)">Rotayı Seçin →</button>
+            </div>
+
+            <!-- Step 2: Route Selection -->
+            <div class="step-content" id="content-2">
+                <h2>Rota Seçimi</h2>
+                <div class="grid-cards">
+                    <div class="card route-card" onclick="selectCard(this)">
+                        <h3>Mariana Çukuru</h3>
+                        <p>Dünyanın en derin noktasına 11,000 metrelik epik dalış.</p>
+                    </div>
+                    <div class="card route-card" onclick="selectCard(this)">
+                        <h3>Titanic Enkazı</h3>
+                        <p>Tarihin kalbine yolculuk, efsanevi enkazı keşfedin.</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-text" onclick="nextStep(1)">← Geri</button>
+                    <button class="btn-primary btn-next" onclick="nextStep(3)">Denizaltı Seçimi →</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Submarine & Time -->
+            <div class="step-content" id="content-3">
+                <h2>Araç ve Zaman Tahsisi</h2>
+                <div class="grid-cards">
+                    <div class="card sub-card" onclick="selectCard(this)">
+                        <h3>Titan X</h3>
+                        <p>Maks. 5 yolcu, titanyum gövde.</p>
+                    </div>
+                    <div class="card sub-card" onclick="selectCard(this)">
+                        <h3>Abyssal Explorer</h3>
+                        <p>Maks. 12 yolcu, VIP cam küre.</p>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top:20px;">
+                    <label>Gidiş Tarihi</label>
+                    <input type="datetime-local" class="glass-input">
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-text" onclick="nextStep(2)">← Geri</button>
+                    <button class="btn-primary btn-next" onclick="nextStep(4)">Otel Seçimi →</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Hotel -->
+            <div class="step-content" id="content-4">
+                <h2>Otel Rezervasyonu</h2>
+                <p>Su altı konaklama tesislerimiz.</p>
+                <div class="grid-cards">
+                    <div class="card hotel-card" onclick="selectCard(this)">
+                        <h3>Poseidon Undersea Resort</h3>
+                        <p>Fiji - Tam Pansiyon (VIP)</p>
+                    </div>
+                    <div class="card hotel-card" onclick="selectCard(this)">
+                        <h3>The Muraka</h3>
+                        <p>Maldivler - Her Şey Dahil</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn-text" onclick="nextStep(3)">← Geri</button>
+                    <button class="btn-primary btn-next" onclick="nextStep(5)">Ödemeye Geç →</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Payment -->
+            <div class="step-content" id="content-5">
+                <h2>Ödeme</h2>
+                <div class="payment-tabs">
+                    <div class="pay-tab active" onclick="switchPayTab('fiat')">Kredi Kartı</div>
+                    <div class="pay-tab" onclick="switchPayTab('crypto')">Kripto (BTC)</div>
+                </div>
+
+                <div id="fiat-tab" class="pay-content active">
+                    <div class="form-group">
+                        <label>Kart Numarası</label>
+                        <input type="text" class="glass-input" placeholder="0000 0000 0000 0000" id="card-num" oninput="formatCard(this)" maxlength="19">
+                        <div class="error-msg" id="card-err"></div>
+                    </div>
+                    <div style="display:flex; gap:15px;">
+                        <div class="form-group" style="flex:1;">
+                            <label>AA/YY</label>
+                            <input type="text" class="glass-input" placeholder="12/28" maxlength="5" id="card-exp">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label>CVV</label>
+                            <input type="text" class="glass-input" placeholder="123" maxlength="3" id="card-cvv">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="crypto-tab" class="pay-content">
+                    <p style="font-size:0.9rem; color:var(--text-dim);">Aşağıdaki cüzdana gönderim yapınız:</p>
+                    <div class="crypto-box">
+                        <div class="qr-placeholder">QR</div>
+                        <input type="text" class="glass-input" value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" readonly>
+                    </div>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn-text" onclick="nextStep(4)">← Geri</button>
+                    <button class="btn-accent btn-next" id="btn-pay" onclick="processPayment()">45,000 $ Öde</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

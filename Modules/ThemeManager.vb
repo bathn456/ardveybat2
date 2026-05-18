@@ -148,7 +148,11 @@ Public Module ThemeManager
                 "Resources", "ocean_map.png")
 
             If IO.File.Exists(mapPath) Then
-                picBox.Image    = Image.FromFile(mapPath)
+                ' Image.FromFile dosyayı kilitlediği için (özellikle Designer açıkken MSBuild hatasına yol açar),
+                ' dosyayı MemoryStream üzerinden yükleyerek kilitlemeyi önlüyoruz.
+                Dim bytes As Byte() = IO.File.ReadAllBytes(mapPath)
+                Dim ms As New IO.MemoryStream(bytes)
+                picBox.Image    = Image.FromStream(ms)
                 picBox.SizeMode = PictureBoxSizeMode.Zoom
             Else
                 picBox.BackColor = CLR_BG_DARK

@@ -6,14 +6,16 @@
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <StartupObject>Oceangate.My.MyApplication</StartupObject>
+    <StartupObject>Oceangate.FrmModernWizard</StartupObject>
     <RootNamespace>Oceangate</RootNamespace>
-    <AssemblyName>Oceangate</AssemblyName>
+    <AssemblyName>OceangateHybrid</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <RuntimeIdentifier>win</RuntimeIdentifier>
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -57,6 +59,12 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Net.Http" />
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>C:\Users\batuh\.nuget\packages\microsoft.web.webview2\1.0.2420.47\lib\net45\Microsoft.Web.WebView2.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.WebView2.WinForms">
+      <HintPath>C:\Users\batuh\.nuget\packages\microsoft.web.webview2\1.0.2420.47\lib\net45\Microsoft.Web.WebView2.WinForms.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
@@ -78,10 +86,14 @@
     <Compile Include="Forms\FrmOceanGate_HotelRooms.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\FrmOceanGate_Navigation.vb">
+
+    <Compile Include="Forms\FrmModernWizard.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\FrmOceanGate.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FrmLogin.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\FrmOceanGate.Designer.vb">
@@ -102,6 +114,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2420.47" />
     <PackageReference Include="System.Data.SqlClient">
       <Version>4.8.6</Version>
     </PackageReference>

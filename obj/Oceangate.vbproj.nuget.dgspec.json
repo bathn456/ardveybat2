@@ -8,7 +8,7 @@
       "version": "1.0.0",
       "restore": {
         "projectUniqueName": "C:\\Users\\batuh\\.gemini\\antigravity\\scratch\\Oceangate\\Oceangate.vbproj",
-        "projectName": "Oceangate",
+        "projectName": "OceangateHybrid",
         "projectPath": "C:\\Users\\batuh\\.gemini\\antigravity\\scratch\\Oceangate\\Oceangate.vbproj",
         "packagesPath": "C:\\Users\\batuh\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\batuh\\.gemini\\antigravity\\scratch\\Oceangate\\obj\\",
@@ -40,6 +40,10 @@
         "net472": {
           "framework": "net472",
           "dependencies": {
+            "Microsoft.Web.WebView2": {
+              "target": "Package",
+              "version": "[1.0.2420.47, )"
+            },
             "System.Data.SqlClient": {
               "target": "Package",
               "version": "[4.8.6, )"
@@ -49,15 +53,6 @@
       },
       "runtimes": {
         "win": {
-          "#import": []
-        },
-        "win-arm64": {
-          "#import": []
-        },
-        "win-x64": {
-          "#import": []
-        },
-        "win-x86": {
           "#import": []
         }
       }

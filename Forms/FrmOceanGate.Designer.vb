@@ -75,6 +75,24 @@ Partial Class FrmOceanGate
 
         ' Tab 4 Kontrolleri
         Me.lblTotalCost     = New Label()
+        Me.grpSummary       = New GroupBox()
+        Me.lblTourCost      = New Label()
+        Me.lblHotelCost     = New Label()
+        Me.lblTax           = New Label()
+        Me.lblGrandTotal    = New Label()
+        Me.tabPayment       = New TabControl()
+        Me.tpFiat           = New TabPage()
+        Me.tpCrypto         = New TabPage()
+        Me.lblCardNumber    = New Label()
+        Me.mtbCardNumber    = New MaskedTextBox()
+        Me.lblExpiry        = New Label()
+        Me.mtbExpiry        = New MaskedTextBox()
+        Me.lblCVV           = New Label()
+        Me.mtbCVV           = New MaskedTextBox()
+        Me.lblBTCAddressTitle = New Label()
+        Me.txtBTCAddress    = New TextBox()
+        Me.picQR            = New PictureBox()
+        Me.lblInstructions  = New Label()
         Me.btnSaveBooking   = New Button()
 
         ' Yardımcılar
@@ -96,6 +114,11 @@ Partial Class FrmOceanGate
         Me.tpRoutePlanning.SuspendLayout()
         Me.tpHotelBooking.SuspendLayout()
         Me.tpPayment.SuspendLayout()
+        Me.grpSummary.SuspendLayout()
+        Me.tabPayment.SuspendLayout()
+        Me.tpFiat.SuspendLayout()
+        Me.tpCrypto.SuspendLayout()
+        CType(Me.picQR, System.ComponentModel.ISupportInitialize).BeginInit()
 
         ' ── StatusStrip ──────────────────────────────────────
         Me.statusStrip.Items.AddRange(New ToolStripItem() {Me.tsProgress, Me.tsLabel})
@@ -111,19 +134,21 @@ Partial Class FrmOceanGate
         Me.tsLabel.Name = "tsLabel"
         Me.tsLabel.Text = "Hazır"
 
-        ' ── TabControl ───────────────────────────────────────
-        Me.tabMain.Controls.Add(Me.tpSubSelection)
-        Me.tabMain.Controls.Add(Me.tpRoutePlanning)
-        Me.tabMain.Controls.Add(Me.tpHotelBooking)
-        Me.tabMain.Controls.Add(Me.tpPayment)
+        ' ── TabControl (Wizard Mode) ─────────────────────────
+        Me.tabMain.Controls.Add(Me.tpRoutePlanning) ' Step 1: Destination
+        Me.tabMain.Controls.Add(Me.tpSubSelection)  ' Step 2 & 3: Dates & Excursions
+        Me.tabMain.Controls.Add(Me.tpHotelBooking)  ' Step 4: Hotel
+        Me.tabMain.Controls.Add(Me.tpPayment)       ' Step 6: Payment (Step 5 Transfer will be added)
         Me.tabMain.Dock     = DockStyle.Fill
         Me.tabMain.Name     = "tabMain"
         Me.tabMain.Font     = New Font("Segoe UI", 10)
-        Me.tabMain.ItemSize = New Size(220, 34)
-        Me.tabMain.SizeMode = TabSizeMode.Fixed
+        ' Hide Tabs for Wizard Look
+        Me.tabMain.Appearance = TabAppearance.FlatButtons
+        Me.tabMain.ItemSize   = New Size(0, 1)
+        Me.tabMain.SizeMode   = TabSizeMode.Fixed
 
-        ' ── Tab 1: Denizaltı ve Zaman Seçimi ────────────────
-        Me.tpSubSelection.Text    = "🚢  Denizaltı ve Zaman"
+        ' ── Tab 2 & 3: Tarih, Sefer ve Kalkış Yeri ───────────
+        Me.tpSubSelection.Text    = "Tarih ve Sefer"
         Me.tpSubSelection.Name    = "tpSubSelection"
         Me.tpSubSelection.Padding = New Padding(10)
         Me.tpSubSelection.Controls.Add(Me.splitMain)
@@ -167,7 +192,7 @@ Partial Class FrmOceanGate
         Me.cmbExcursions.Name     = "cmbExcursions"
         pnl.Controls.Add(Me.cmbExcursions) : y += 45
 
-        Me.lblDeparture.Text     = "Gidiş Tarihi"
+        Me.lblDeparture.Text     = "Başlangıç Tarihi"
         Me.lblDeparture.Font     = New Font("Segoe UI", 10, FontStyle.Bold)
         Me.lblDeparture.Location = New Point(20, y) : Me.lblDeparture.AutoSize = True
         pnl.Controls.Add(Me.lblDeparture) : y += 28
@@ -178,7 +203,7 @@ Partial Class FrmOceanGate
         Me.dtpDeparture.Format   = DateTimePickerFormat.Short
         pnl.Controls.Add(Me.dtpDeparture)
 
-        Me.lblReturn.Text     = "Dönüş Tarihi"
+        Me.lblReturn.Text     = "Bitiş Tarihi"
         Me.lblReturn.Font     = New Font("Segoe UI", 10, FontStyle.Bold)
         Me.lblReturn.Location = New Point(260, y) : Me.lblReturn.AutoSize = True
         pnl.Controls.Add(Me.lblReturn)
@@ -189,51 +214,21 @@ Partial Class FrmOceanGate
         Me.dtpReturn.Format   = DateTimePickerFormat.Short
         pnl.Controls.Add(Me.dtpReturn) : y += 75
 
-        Me.lblPassengers.Text     = "Yolcu Sayısı (Maks. kapasiteye göre otomatik sınırlandırılır)"
-        Me.lblPassengers.Font     = New Font("Segoe UI", 9)
-        Me.lblPassengers.Location = New Point(20, y) : Me.lblPassengers.AutoSize = True
-        pnl.Controls.Add(Me.lblPassengers) : y += 25
+        Dim lblDepartureCity As New Label() With {.Text = "Kalkış Yeri (Transfer)", .Font = New Font("Segoe UI", 10, FontStyle.Bold), .Location = New Point(20, y), .AutoSize = True}
+        pnl.Controls.Add(lblDepartureCity) : y += 28
+        Dim cmbDepartureCity As New ComboBox() With {.Name = "cmbDepartureCity", .Location = New Point(20, y), .Size = New Size(460, 30)}
+        cmbDepartureCity.Items.AddRange({"Venedik, İtalya", "Miami, ABD", "Maldivler Havalimanı", "Dubai Limanı"})
+        cmbDepartureCity.SelectedIndex = 0
+        pnl.Controls.Add(cmbDepartureCity) : y += 50
 
-        Me.nudPassengers.Location = New Point(20, y)
-        Me.nudPassengers.Size     = New Size(80, 28)
-        Me.nudPassengers.Name     = "nudPassengers"
-        Me.nudPassengers.Minimum  = 1
-        Me.nudPassengers.Maximum  = 50
-        Me.nudPassengers.Value    = 1
-        pnl.Controls.Add(Me.nudPassengers) : y += 45
-
-        Me.lblTCKN.Text     = "T.C. Kimlik No"
-        Me.lblTCKN.Font     = New Font("Segoe UI", 10, FontStyle.Bold)
-        Me.lblTCKN.Location = New Point(20, y) : Me.lblTCKN.AutoSize = True
-        pnl.Controls.Add(Me.lblTCKN) : y += 28
-
-        Me.mtbTCKN.Location = New Point(20, y)
-        Me.mtbTCKN.Size     = New Size(200, 28)
-        Me.mtbTCKN.Name     = "mtbTCKN"
-        Me.mtbTCKN.Mask     = "00000000000"
-        Me.mtbTCKN.Font     = New Font("Segoe UI", 11)
-        pnl.Controls.Add(Me.mtbTCKN) : y += 45
-
-        Me.lblPhone.Text     = "Telefon Numarası"
-        Me.lblPhone.Font     = New Font("Segoe UI", 10, FontStyle.Bold)
-        Me.lblPhone.Location = New Point(20, y) : Me.lblPhone.AutoSize = True
-        pnl.Controls.Add(Me.lblPhone) : y += 28
-
-        Me.mtbPhone.Location = New Point(20, y)
-        Me.mtbPhone.Size     = New Size(200, 28)
-        Me.mtbPhone.Name     = "mtbPhone"
-        Me.mtbPhone.Mask     = "(000) 000-0000"
-        Me.mtbPhone.Font     = New Font("Segoe UI", 11)
-        pnl.Controls.Add(Me.mtbPhone) : y += 50
-
-        Me.btnNext1.Text     = "İleri: Rota Planlama ▶"
+        Me.btnNext1.Text     = "İleri: Otel Seçimi ▶"
         Me.btnNext1.Name     = "btnNext1"
         Me.btnNext1.Location = New Point(20, y)
         Me.btnNext1.Size     = New Size(220, 40)
         pnl.Controls.Add(Me.btnNext1)
 
-        ' ── Tab 2: Rota ve Etkinlik Planlama ────────────────
-        Me.tpRoutePlanning.Text    = "🗺️  Rota Planlama"
+        ' ── Tab 1: Gidilmek İstenen Yer (Hedef) ───────────────
+        Me.tpRoutePlanning.Text    = "Hedef Seçimi"
         Me.tpRoutePlanning.Name    = "tpRoutePlanning"
         Me.tpRoutePlanning.Padding = New Padding(10)
 
@@ -284,10 +279,10 @@ Partial Class FrmOceanGate
         Me.btnClearMap.Height = 36
         Me.btnClearMap.Size   = New Size(150, 36)
 
-        Me.btnNext2.Text   = "İleri: Otel Rezervasyon ▶"
+        Me.btnNext2.Text   = "İleri: Tarih ve Sefer Seçimi ▶"
         Me.btnNext2.Name   = "btnNext2"
         Me.btnNext2.Dock   = DockStyle.Bottom
-        Me.btnNext2.Height = 36
+        Me.btnNext2.Height = 50
 
         ' Sağ: PictureBox (harita)
         Me.picMap.Dock      = DockStyle.Fill
@@ -355,7 +350,7 @@ Partial Class FrmOceanGate
         Me.flpRooms.BorderStyle = BorderStyle.FixedSingle
         pnlHotel.Controls.Add(Me.flpRooms) : hy += 295
 
-        Me.btnNext3.Text     = "İleri: Fatura / Ödeme ▶"
+        Me.btnNext3.Text     = "İleri: Ara Rota ve Plan ▶"
         Me.btnNext3.Name     = "btnNext3"
         Me.btnNext3.Location = New Point(10, hy)
         Me.btnNext3.Size     = New Size(220, 40)
@@ -367,24 +362,147 @@ Partial Class FrmOceanGate
         Me.mcHotelCalendar.MinDate = DateTime.Today
         splitHotel.Panel2.Controls.Add(Me.mcHotelCalendar)
 
-        ' ── Tab 4: Fatura / Ödeme ───────────────────────────
-        Me.tpPayment.Text    = "💳  Fatura / Ödeme"
+        ' ── Yeni Sekme: Ara Rota ve Süre Planı ───────────────
+        Dim tpTransfer As New TabPage("Transfer ve Ara Rota")
+        tpTransfer.Name = "tpTransfer"
+        tpTransfer.Padding = New Padding(20)
+        
+        Dim lblTransferInfo As New Label() With {.Text = "Seyahat Planı ve Ulaşım Detayları", .Font = New Font("Segoe UI", 16, FontStyle.Bold), .Dock = DockStyle.Top, .Height = 50}
+        Dim txtTransferPlan As New TextBox() With {.Multiline = True, .ReadOnly = True, .Dock = DockStyle.Fill, .Font = New Font("Consolas", 11), .ScrollBars = ScrollBars.Vertical, .Name = "txtTransferPlan"}
+        
+        Dim btnNext4 As New Button() With {.Text = "İleri: Özet ve Ödeme ▶", .Name = "btnNext4", .Dock = DockStyle.Bottom, .Height = 50}
+        
+        tpTransfer.Controls.Add(txtTransferPlan)
+        tpTransfer.Controls.Add(btnNext4)
+        tpTransfer.Controls.Add(lblTransferInfo)
+        Me.tabMain.Controls.Add(tpTransfer)
+        Me.txtTransferPlan = txtTransferPlan
+        Me.btnNext4 = btnNext4
+
+        ' ── Tab 6: Fatura / Ödeme ───────────────────────────
+        Me.tpPayment.Text    = "Fatura / Ödeme"
         Me.tpPayment.Name    = "tpPayment"
         Me.tpPayment.Padding = New Padding(20)
 
-        Me.lblTotalCost.Text     = "Toplam Tutar Hesaplanıyor..."
-        Me.lblTotalCost.Font     = New Font("Segoe UI", 16, FontStyle.Bold)
-        Me.lblTotalCost.Dock     = DockStyle.Top
-        Me.lblTotalCost.Name     = "lblTotalCost"
-        Me.lblTotalCost.Height   = 60
-        Me.lblTotalCost.TextAlign = ContentAlignment.MiddleLeft
-        Me.tpPayment.Controls.Add(Me.lblTotalCost)
+        ' Fatura Dökümü (Summary)
+        Me.grpSummary.Text = "Fatura Dökümü"
+        Me.grpSummary.Font = New Font("Segoe UI", 11, FontStyle.Bold)
+        Me.grpSummary.Dock = DockStyle.Top
+        Me.grpSummary.Height = 150
+        Me.grpSummary.Name = "grpSummary"
 
-        Me.btnSaveBooking.Text   = "✅  Rezervasyonu Onayla ve Kaydet"
+        Me.lblTourCost.Text = "Denizaltı Turu: "
+        Me.lblTourCost.Font = New Font("Segoe UI", 10)
+        Me.lblTourCost.Location = New Point(20, 30)
+        Me.lblTourCost.AutoSize = True
+        
+        Me.lblHotelCost.Text = "Otel Konaklaması: "
+        Me.lblHotelCost.Font = New Font("Segoe UI", 10)
+        Me.lblHotelCost.Location = New Point(20, 60)
+        Me.lblHotelCost.AutoSize = True
+        
+        Me.lblTax.Text = "Vergi (%18): "
+        Me.lblTax.Font = New Font("Segoe UI", 10)
+        Me.lblTax.Location = New Point(20, 90)
+        Me.lblTax.AutoSize = True
+
+        Me.lblGrandTotal.Text = "TOPLAM TUTAR: "
+        Me.lblGrandTotal.Font = New Font("Segoe UI", 12, FontStyle.Bold)
+        Me.lblGrandTotal.Location = New Point(20, 120)
+        Me.lblGrandTotal.AutoSize = True
+
+        Me.grpSummary.Controls.Add(Me.lblTourCost)
+        Me.grpSummary.Controls.Add(Me.lblHotelCost)
+        Me.grpSummary.Controls.Add(Me.lblTax)
+        Me.grpSummary.Controls.Add(Me.lblGrandTotal)
+
+        ' İç Sekmeler (Fiat / Kripto)
+        Me.tabPayment.Dock = DockStyle.Fill
+        Me.tabPayment.Name = "tabPayment"
+        Me.tabPayment.Padding = New Point(15, 8)
+        
+        Me.tpFiat.Text = "Kredi/Banka Kartı"
+        Me.tpFiat.Name = "tpFiat"
+        Me.tpFiat.Padding = New Padding(20)
+
+        Me.lblCardNumber.Text = "Kart Numarası:"
+        Me.lblCardNumber.Location = New Point(20, 25)
+        Me.lblCardNumber.AutoSize = True
+
+        Me.mtbCardNumber.Mask = "0000 0000 0000 0000"
+        Me.mtbCardNumber.Font = New Font("Consolas", 12)
+        Me.mtbCardNumber.Location = New Point(150, 22)
+        Me.mtbCardNumber.Size = New Size(220, 29)
+        Me.mtbCardNumber.Name = "mtbCardNumber"
+
+        Me.lblExpiry.Text = "Son Kullanma:"
+        Me.lblExpiry.Location = New Point(20, 75)
+        Me.lblExpiry.AutoSize = True
+
+        Me.mtbExpiry.Mask = "00/00"
+        Me.mtbExpiry.Font = New Font("Consolas", 12)
+        Me.mtbExpiry.Location = New Point(150, 72)
+        Me.mtbExpiry.Size = New Size(60, 29)
+        Me.mtbExpiry.Name = "mtbExpiry"
+
+        Me.lblCVV.Text = "CVV:"
+        Me.lblCVV.Location = New Point(230, 75)
+        Me.lblCVV.AutoSize = True
+
+        Me.mtbCVV.Mask = "000"
+        Me.mtbCVV.Font = New Font("Consolas", 12)
+        Me.mtbCVV.Location = New Point(280, 72)
+        Me.mtbCVV.Size = New Size(50, 29)
+        Me.mtbCVV.Name = "mtbCVV"
+
+        Me.tpFiat.Controls.Add(Me.lblCardNumber)
+        Me.tpFiat.Controls.Add(Me.mtbCardNumber)
+        Me.tpFiat.Controls.Add(Me.lblExpiry)
+        Me.tpFiat.Controls.Add(Me.mtbExpiry)
+        Me.tpFiat.Controls.Add(Me.lblCVV)
+        Me.tpFiat.Controls.Add(Me.mtbCVV)
+
+        Me.tpCrypto.Text = "Kripto Para (BTC)"
+        Me.tpCrypto.Name = "tpCrypto"
+        Me.tpCrypto.Padding = New Padding(20)
+
+        Me.lblInstructions.Text = "Lütfen aşağıdaki adrese tam tutarı BTC olarak gönderiniz:"
+        Me.lblInstructions.Location = New Point(20, 20)
+        Me.lblInstructions.AutoSize = True
+
+        Me.lblBTCAddressTitle.Text = "BTC Cüzdan Adresi:"
+        Me.lblBTCAddressTitle.Location = New Point(20, 60)
+        Me.lblBTCAddressTitle.AutoSize = True
+
+        Me.txtBTCAddress.Text = "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh"
+        Me.txtBTCAddress.ReadOnly = True
+        Me.txtBTCAddress.Font = New Font("Consolas", 10)
+        Me.txtBTCAddress.Location = New Point(160, 58)
+        Me.txtBTCAddress.Size = New Size(350, 25)
+        Me.txtBTCAddress.Name = "txtBTCAddress"
+
+        Me.picQR.Location = New Point(160, 100)
+        Me.picQR.Size = New Size(120, 120)
+        Me.picQR.SizeMode = PictureBoxSizeMode.StretchImage
+        Me.picQR.Name = "picQR"
+        Me.picQR.BackColor = Color.White
+
+        Me.tpCrypto.Controls.Add(Me.lblInstructions)
+        Me.tpCrypto.Controls.Add(Me.lblBTCAddressTitle)
+        Me.tpCrypto.Controls.Add(Me.txtBTCAddress)
+        Me.tpCrypto.Controls.Add(Me.picQR)
+
+        Me.tabPayment.Controls.Add(Me.tpFiat)
+        Me.tabPayment.Controls.Add(Me.tpCrypto)
+
+        Me.btnSaveBooking.Text   = "✅  Ödemeyi Tamamla ve Rezervasyonu Onayla"
         Me.btnSaveBooking.Name   = "btnSaveBooking"
         Me.btnSaveBooking.Size   = New Size(320, 50)
         Me.btnSaveBooking.Font   = New Font("Segoe UI", 12, FontStyle.Bold)
         Me.btnSaveBooking.Dock   = DockStyle.Bottom
+        
+        Me.tpPayment.Controls.Add(Me.tabPayment)
+        Me.tpPayment.Controls.Add(Me.grpSummary)
         Me.tpPayment.Controls.Add(Me.btnSaveBooking)
 
         ' ── Ana Form ────────────────────────────────────────
@@ -405,6 +523,14 @@ Partial Class FrmOceanGate
         Me.tpRoutePlanning.ResumeLayout(False)
         Me.tpHotelBooking.ResumeLayout(False)
         Me.tpPayment.ResumeLayout(False)
+        Me.grpSummary.ResumeLayout(False)
+        Me.grpSummary.PerformLayout()
+        Me.tabPayment.ResumeLayout(False)
+        Me.tpFiat.ResumeLayout(False)
+        Me.tpFiat.PerformLayout()
+        Me.tpCrypto.ResumeLayout(False)
+        Me.tpCrypto.PerformLayout()
+        CType(Me.picQR, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.splitMain, System.ComponentModel.ISupportInitialize).EndInit()
         Me.splitMain.Panel1.ResumeLayout(False)
         Me.splitMain.Panel2.ResumeLayout(False)
@@ -461,6 +587,26 @@ Partial Class FrmOceanGate
     Friend WithEvents lblSelectedRoom As Label
     Friend WithEvents lblRoomSummary  As Label
     Friend WithEvents btnNext3        As Button
+    Friend WithEvents txtTransferPlan As TextBox
+    Friend WithEvents btnNext4        As Button
+    Friend WithEvents grpSummary      As GroupBox
+    Friend WithEvents lblTourCost     As Label
+    Friend WithEvents lblHotelCost    As Label
+    Friend WithEvents lblTax          As Label
+    Friend WithEvents lblGrandTotal   As Label
+    Friend WithEvents tabPayment      As TabControl
+    Friend WithEvents tpFiat          As TabPage
+    Friend WithEvents tpCrypto        As TabPage
+    Friend WithEvents lblCardNumber   As Label
+    Friend WithEvents mtbCardNumber   As MaskedTextBox
+    Friend WithEvents lblExpiry       As Label
+    Friend WithEvents mtbExpiry       As MaskedTextBox
+    Friend WithEvents lblCVV          As Label
+    Friend WithEvents mtbCVV          As MaskedTextBox
+    Friend WithEvents lblBTCAddressTitle As Label
+    Friend WithEvents txtBTCAddress   As TextBox
+    Friend WithEvents picQR           As PictureBox
+    Friend WithEvents lblInstructions As Label
     Friend WithEvents lblTotalCost    As Label
     Friend WithEvents btnSaveBooking  As Button
     Friend WithEvents epMain          As ErrorProvider

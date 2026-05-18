@@ -135,6 +135,8 @@ GO
 -- ============================================================
 CREATE TABLE Customers (
     CustomerID    INT           IDENTITY(1,1) NOT NULL,
+    Username      VARCHAR(50)   NOT NULL UNIQUE,
+    Password      VARCHAR(256)  NOT NULL,
     TCKN          VARCHAR(11)   NOT NULL UNIQUE,
     FullName      NVARCHAR(100) NOT NULL,
     PhoneNumber   VARCHAR(20)   NOT NULL,

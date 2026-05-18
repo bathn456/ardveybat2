@@ -1,9 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "PXBWrhuMXtc=",
+  "dgSpecHash": "+oMVJXU5WZg=",
   "success": true,
   "projectFilePath": "C:\\Users\\batuh\\.gemini\\antigravity\\scratch\\Oceangate\\Oceangate.vbproj",
   "expectedPackageFiles": [
+    "C:\\Users\\batuh\\.nuget\\packages\\microsoft.web.webview2\\1.0.2420.47\\microsoft.web.webview2.1.0.2420.47.nupkg.sha512",
     "C:\\Users\\batuh\\.nuget\\packages\\system.data.sqlclient\\4.8.6\\system.data.sqlclient.4.8.6.nupkg.sha512"
   ],
   "logs": []

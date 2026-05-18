@@ -29,8 +29,13 @@ Public Class FrmOceanGate
     Private Shared ReadOnly CLR_ROOM_FULL As Color = Color.IndianRed
     Private Shared ReadOnly CLR_ROOM_FREE As Color = Color.MediumSeaGreen
 
-    ' ── Degiskenler ─────────────────────────────────────────
+    ' ── Seçili Oda ID ────────────────────────────────────────
     Private _selectedRoomID As Integer = -1
+    
+    ' ── Giriş Yapan Kullanıcı ID ──────────────────────────────
+    Public Property LoggedInCustomerID As Integer = -1
+
+    ' ── Degiskenler ─────────────────────────────────────────
     Private _routePoints    As New List(Of Point)()
 
     ' ── Titreme Engelleme (WS_EX_COMPOSITED) ────────────────
@@ -42,9 +47,32 @@ Public Class FrmOceanGate
         End Get
     End Property
 
-    ' ── Form Yuklenme Olayi ──────────────────────────────────
-    Private Async Sub FrmOceanGate_Load(sender As Object, e As EventArgs) _
-        Handles MyBase.Load
+     Public Sub New()
+        InitializeComponent()
+    End Sub
+
+    Private Async Sub FrmOceanGate_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Me.Hide()
+        ' Giriş Ekranını Göster
+        Using frmLogin As New FrmLogin()
+            If frmLogin.ShowDialog() <> DialogResult.OK Then
+                Application.Exit()
+                Return
+            End If
+            ' Giriş başarılı
+            Me.LoggedInCustomerID = frmLogin.LoggedInCustomerID
+        End Using
+        Me.Show()
+
+        ' Tema uygula
+        ThemeManager.ApplyTheme(Me)
+
+        ' Özelleştirmeler
+        ThemeManager.StyleAccentButton(btnNext1)
+        ThemeManager.StyleAccentButton(btnNext2)
+        ThemeManager.StyleAccentButton(btnNext3)
+        ThemeManager.StyleAccentButton(btnNext4)
+        ThemeManager.StyleAccentButton(btnSaveBooking)
 
         ' Double Buffering
         Me.DoubleBuffered = True
@@ -461,6 +489,43 @@ Public Class FrmOceanGate
         ' Temel dogrulama
         If Not ValidateBookingForm() Then Return
 
+        ' Kart doğrulama (Sadece İtibari Para seçiliyse)
+        If tabPayment.SelectedTab Is tpFiat Then
+            Dim cardVal As String = mtbCardNumber.Text.Replace(" ", "")
+            If cardVal.Length < 16 Then
+                epMain.SetError(mtbCardNumber, "Geçerli bir kart numarası giriniz.")
+                Return
+            End If
+            Dim expVal As String = mtbExpiry.Text.Replace(" ", "").Replace("_", "").Replace("/", "")
+            If expVal.Length < 4 Then
+                epMain.SetError(mtbExpiry, "Geçerli bir tarih giriniz.")
+                Return
+            End If
+            Dim cvvVal As String = mtbCVV.Text.Replace(" ", "")
+            If cvvVal.Length < 3 Then
+                epMain.SetError(mtbCVV, "Geçerli bir CVV giriniz.")
+                Return
+            End If
+        End If
+
+        btnSaveBooking.Enabled = False
+        btnSaveBooking.Text = "İşlem Onaylanıyor..."
+
+        ' Simüle Ağ Gecikmesi
+        Await Task.Delay(2000)
+
+        ' %20 Ağ Zaman Aşımı (Network Timeout)
+        Dim rand As New Random()
+        If rand.NextDouble() < 0.2 Then
+            MessageBox.Show("Bankanızla iletişim kurulamadı. Ağ zaman aşımı oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyin.", "Ağ Zaman Aşımı", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            btnSaveBooking.Enabled = True
+            btnSaveBooking.Text = "✅  Ödemeyi Tamamla ve Rezervasyonu Onayla"
+            Return
+        End If
+
+        ' Ödeme Başarılı
+        MessageBox.Show($"Ödeme Başarılı! Tutar tahsil edildi.", "İşlem Onaylandı", MessageBoxButtons.OK, MessageBoxIcon.Information)
+
         ShowProgress(True)
         Try
             Using conn As New SqlConnection(CONN_STR)
@@ -476,12 +541,7 @@ Public Class FrmOceanGate
                      SELECT SCOPE_IDENTITY();"
 
                 Using cmd As New SqlCommand(sql, conn)
-                    Dim custID As Integer = Await GetOrCreateCustomerAsync()
-                    If custID = -1 Then
-                        ShowProgress(False)
-                        Return   ' Kullanıcı iptal etti
-                    End If
-                    cmd.Parameters.AddWithValue("@CustID", custID)
+                    cmd.Parameters.AddWithValue("@CustID", Me.LoggedInCustomerID)
                     cmd.Parameters.AddWithValue("@SubID",   CInt(cmbSubmarines.SelectedValue))
                     cmd.Parameters.AddWithValue("@ExcID",
                         If(cmbExcursions.SelectedValue IsNot Nothing,
@@ -496,7 +556,7 @@ Public Class FrmOceanGate
                            CObj(CInt(cmbBoardType.SelectedValue)), DBNull.Value))
                     cmd.Parameters.AddWithValue("@Dep",  dtpDeparture.Value)
                     cmd.Parameters.AddWithValue("@Ret",  dtpReturn.Value)
-                    cmd.Parameters.AddWithValue("@Pax",  CInt(nudPassengers.Value))
+                    cmd.Parameters.AddWithValue("@Pax",  1) ' Varsayılan 1 yolcu
                     cmd.Parameters.AddWithValue("@Cost", CalculateTotalCost())
 
                     Await conn.OpenAsync()
@@ -547,32 +607,113 @@ Public Class FrmOceanGate
             epMain.SetError(cmbSubmarines, String.Empty)
         End If
 
-        Dim tckn As String = mtbTCKN.Text.Replace(" ", "").Replace("_", "")
-        If tckn.Length <> 11 Then
-            epMain.SetError(mtbTCKN, "Geçerli T.C. Kimlik No giriniz (11 hane).")
-            isValid = False
-        Else
-            epMain.SetError(mtbTCKN, String.Empty)
-        End If
-
         Return isValid
     End Function
 
     ' ────────────────────────────────────────────────────────
-    ' YARDIMCI: Musteri bul veya olustur
-    ' (Gercek uygulamada ayri bir Customer repository olur)
+    ' ÖDEME EKRANI: Sekme Değiştiğinde Fatura Hesapla
     ' ────────────────────────────────────────────────────────
-    Private Async Function GetOrCreateCustomerAsync() As Task(Of Integer)
-        ' FrmCustomer diyaloğunu aç — TCKN sorgula veya yeni kayıt oluştur
-        Using frm As New FrmCustomer()
-            ' Mevcut TCKN'yi aktar
-            frm.mtbTCKN.Text = mtbTCKN.Text
-            If frm.ShowDialog(Me) = DialogResult.OK Then
-                Return frm.CustomerID
-            Else
-                Return -1   ' İptal edildi
-            End If
-        End Using
-    End Function
+    Private Sub tabMain_SelectedIndexChanged(sender As Object, e As EventArgs) Handles tabMain.SelectedIndexChanged
+        If tabMain.SelectedTab Is tpPayment Then
+            Dim totalCost As Decimal = CalculateTotalCost()
+            Dim tourCost As Decimal = totalCost * 0.4D ' Simüle edilmiş oran
+            Dim hotelCost As Decimal = totalCost * 0.6D
+            Dim tax As Decimal = totalCost * 0.18D
+            Dim grandTotal As Decimal = totalCost + tax
+
+            lblTourCost.Text = $"Denizaltı Turu: {tourCost.ToString("C2")}"
+            lblHotelCost.Text = $"Otel Konaklaması: {hotelCost.ToString("C2")}"
+            lblTax.Text = $"Vergi (%18): {tax.ToString("C2")}"
+            lblGrandTotal.Text = $"TOPLAM TUTAR: {grandTotal.ToString("C2")}"
+            lblTotalCost.Text = $"Tutar: {grandTotal.ToString("C2")}"
+        End If
+    End Sub
+
+    ' ────────────────────────────────────────────────────────
+    ' ÖDEME EKRANI: Kart Validasyonları (Satır İçi Hatalar)
+    ' ────────────────────────────────────────────────────────
+    Private Sub mtbCardNumber_Validating(sender As Object, e As System.ComponentModel.CancelEventArgs) Handles mtbCardNumber.Validating
+        Dim val As String = mtbCardNumber.Text.Replace(" ", "")
+        If val.Length > 0 AndAlso val.Length < 16 Then
+            epMain.SetError(mtbCardNumber, "16 haneli geçerli bir kart numarası giriniz.")
+        Else
+            epMain.SetError(mtbCardNumber, String.Empty)
+        End If
+    End Sub
+
+    Private Sub mtbExpiry_Validating(sender As Object, e As System.ComponentModel.CancelEventArgs) Handles mtbExpiry.Validating
+        Dim val As String = mtbExpiry.Text.Replace(" ", "").Replace("_", "").Replace("/", "")
+        If val.Length > 0 AndAlso val.Length < 4 Then
+            epMain.SetError(mtbExpiry, "AA/YY formatında geçerli bir tarih giriniz.")
+        Else
+            epMain.SetError(mtbExpiry, String.Empty)
+        End If
+    End Sub
+
+    Private Sub mtbCVV_Validating(sender As Object, e As System.ComponentModel.CancelEventArgs) Handles mtbCVV.Validating
+        Dim val As String = mtbCVV.Text.Replace(" ", "")
+        If val.Length > 0 AndAlso val.Length < 3 Then
+            epMain.SetError(mtbCVV, "3 haneli CVV kodunu giriniz.")
+        Else
+            epMain.SetError(mtbCVV, String.Empty)
+        End If
+    End Sub
+
+    ' ────────────────────────────────────────────────────────
+    ' SİHİRBAZ İLERİ BUTONLARI (Wizard Navigation)
+    ' ────────────────────────────────────────────────────────
+    Private Sub btnNext2_Click(sender As Object, e As EventArgs) Handles btnNext2.Click
+        If tvRoutes.SelectedNode Is Nothing Then
+            MessageBox.Show("Lütfen gitmek istediğiniz hedefi seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+        tabMain.SelectedTab = tpSubSelection
+    End Sub
+
+    Private Sub btnNext1_Click(sender As Object, e As EventArgs) Handles btnNext1.Click
+        If cmbSubmarines.SelectedIndex < 0 OrElse cmbExcursions.SelectedIndex < 0 Then
+            MessageBox.Show("Lütfen denizaltı ve sefer detaylarını seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+        tabMain.SelectedTab = tpHotelBooking
+    End Sub
+
+    Private Sub btnNext3_Click(sender As Object, e As EventArgs) Handles btnNext3.Click
+        If cmbHotels.SelectedIndex < 0 OrElse _selectedRoomID <= 0 Then
+            MessageBox.Show("Lütfen otel ve oda seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Return
+        End If
+        ' Transfer ve plan özetini oluştur
+        Dim plan As New System.Text.StringBuilder()
+        plan.AppendLine("--- SEYAHAT PLANI VE ARA ROTA ---")
+        plan.AppendLine()
+        
+        Dim depCity As String = "Venedik, İtalya"
+        Dim cmbCity As ComboBox = CType(tpSubSelection.Controls.Find("cmbDepartureCity", True).FirstOrDefault(), ComboBox)
+        If cmbCity IsNot Nothing AndAlso cmbCity.SelectedIndex >= 0 Then
+            depCity = cmbCity.SelectedItem.ToString()
+        End If
+
+        plan.AppendLine($"1. Kalkış Noktasına Ulaşım ({depCity}):")
+        plan.AppendLine($"   Konumunuza göre havalimanından VIP transfer ile {depCity} limanına geçiş sağlanacaktır.")
+        plan.AppendLine()
+        
+        plan.AppendLine($"2. Denizaltı Seferi ({dtpDeparture.Value.ToShortDateString()}):")
+        plan.AppendLine($"   Denizaltı: {cmbSubmarines.Text}")
+        plan.AppendLine($"   Etkinlik: {cmbExcursions.Text}")
+        plan.AppendLine($"   Tahmini Süre: {Math.Max(1, (dtpReturn.Value - dtpDeparture.Value).TotalDays)} Gün")
+        plan.AppendLine()
+        
+        plan.AppendLine("3. Otel Konaklaması:")
+        plan.AppendLine($"   Otel: {cmbHotels.Text}")
+        plan.AppendLine($"   Giriş: Etkinlik sonrası VIP denizaltı modülüyle otele direkt yanaşma.")
+        
+        txtTransferPlan.Text = plan.ToString()
+        tabMain.SelectedTab = tabMain.TabPages("tpTransfer")
+    End Sub
+
+    Private Sub btnNext4_Click(sender As Object, e As EventArgs) Handles btnNext4.Click
+        tabMain.SelectedTab = tpPayment
+    End Sub
 
 End Class
